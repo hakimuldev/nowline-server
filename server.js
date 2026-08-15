@@ -20,6 +20,10 @@ const io = new Server(server, {
 // queue of socket ids currently waiting for a partner (FIFO)
 let waitingQueue = [];
 
+function broadcastOnlineCount() {
+  io.emit('online-count', io.of('/').sockets.size);
+}
+
 function findWaitingMatch(country) {
   // prefer someone waiting with the same country, if specified
   if (country) {
@@ -40,6 +44,7 @@ function findWaitingMatch(country) {
 io.on('connection', (socket) => {
   socket.data.partnerId = null;
   socket.data.country = null;
+  broadcastOnlineCount();
 
   socket.on('find-partner', (opts = {}) => {
     leaveCurrentRoom(socket);
@@ -72,6 +77,7 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => {
     waitingQueue = waitingQueue.filter((id) => id !== socket.id);
     leaveCurrentRoom(socket);
+    broadcastOnlineCount();
   });
 });
 
